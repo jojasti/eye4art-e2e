@@ -14,7 +14,6 @@ Feature: Footer
       | audio-equipment   |
       | retro-lamps       |
       | side-tables       |
-      | nightstands       |
 
   Scenario: Floating WhatsApp button has the correct link
     Given I open the home page

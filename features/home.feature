@@ -4,9 +4,9 @@ Feature: Home page
     Given I open the home page
     Then the page title contains "Eye4Art Studio"
 
-  Scenario: "Istraži proizvode" hero link goes to the products page
+  Scenario: "Svi proizvodi" hero link goes to the products page
     Given I open the home page
-    When I open the explore products link
+    When I open the all products link
     Then I am taken to the products page
 
   Scenario: "Pogledaj sve modele" link goes to the turntable-shelves category page
@@ -22,10 +22,9 @@ Feature: Home page
     Examples:
       | categoryName                 | productCategory    |
       | Police i stalci za gramofon  | turntable-shelves  |
-      | Audio oprema                 | audio-equipment    |
+      | Stalci za zvučnike           | audio-equipment    |
       | Retro lampe i lusteri        | retro-lamps        |
       | Pomoćni stočići              | side-tables        |
-      | Noćni stočići                | nightstands        |
 
   Scenario: Google reviews section shows a rating and reviews with text and author
     Given I open the home page

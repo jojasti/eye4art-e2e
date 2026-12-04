@@ -8,8 +8,8 @@ Then('the page title contains {string}', async ({ homePage }, text: string) => {
   await homePage.assertTitleContains(text);
 });
 
-When('I open the explore products link', async ({ homePage }) => {
-  await homePage.openExploreProducts();
+When('I open the all products link', async ({ homePage }) => {
+  await homePage.openAllProducts();
 });
 
 Then('I am taken to the products page', async ({ homePage }) => {

@@ -55,7 +55,7 @@ jobs:
           from: Eye4Art E2E <${{ secrets.MAIL_USERNAME }}>
           html_body: file://summary.md
           convert_markdown: true
-          attachments: test-results/**/test-failed-*.png
+          attachments: test-results/*-chromium/test-failed-1.png
 
   allure-report:
     needs: test

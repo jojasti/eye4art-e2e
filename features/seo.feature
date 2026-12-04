@@ -13,7 +13,6 @@ Feature: SEO metadata
       | /products/audio-equipment                    |
       | /products/retro-lamps                        |
       | /products/side-tables                        |
-      | /products/nightstands                        |
       | /blog                                        |
       | /blog/kako-odabrati-policu-za-gramofon       |
       | /contact                                     |
@@ -31,7 +30,6 @@ Feature: SEO metadata
       | /products/audio-equipment                    |
       | /products/retro-lamps                        |
       | /products/side-tables                        |
-      | /products/nightstands                        |
       | /blog                                        |
       | /blog/kako-odabrati-policu-za-gramofon       |
       | /contact                                     |
@@ -49,7 +47,6 @@ Feature: SEO metadata
       | /products/audio-equipment                    |
       | /products/retro-lamps                        |
       | /products/side-tables                        |
-      | /products/nightstands                        |
       | /blog                                        |
       | /blog/kako-odabrati-policu-za-gramofon       |
       | /contact                                     |
@@ -67,7 +64,6 @@ Feature: SEO metadata
       | /products/audio-equipment                    |
       | /products/retro-lamps                        |
       | /products/side-tables                        |
-      | /products/nightstands                        |
       | /blog                                        |
       | /blog/kako-odabrati-policu-za-gramofon       |
       | /contact                                     |
@@ -85,7 +81,6 @@ Feature: SEO metadata
       | /products/audio-equipment                    |
       | /products/retro-lamps                        |
       | /products/side-tables                        |
-      | /products/nightstands                        |
       | /blog                                        |
       | /blog/kako-odabrati-policu-za-gramofon       |
       | /contact                                     |

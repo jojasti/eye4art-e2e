@@ -10,4 +10,3 @@ export const TURNTABLE_SHELVES = '/products/turntable-shelves';
 export const AUDIO_EQUIPMENT = '/products/audio-equipment';
 export const RETRO_LAMPS = '/products/retro-lamps';
 export const SIDE_TABLES = '/products/side-tables';
-export const NIGHTSTANDS = '/products/nightstands';

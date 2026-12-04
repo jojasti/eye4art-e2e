@@ -37,6 +37,5 @@ Feature: Main navigation
       | About Us | 1            | DESIGNED TO LAST, MADE TO BE LOVED! |
       | About Us | 2            | WHAT WE STAND FOR                   |
       | Products | 1            | OUR COLLECTION                      |
-      | Products | 2            | Artisan Nightstands                 |
       | Contact  | 1            | CONTACT US                          |
       | Contact  | 2            | CONTACT INFORMATION                 |

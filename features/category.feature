@@ -8,10 +8,9 @@ Feature: Category page
     Examples:
       | productCategory   | categoryName                |
       | turntable-shelves | Police i stalci za gramofon |
-      | audio-equipment   | Audio oprema                |
+      | audio-equipment   | Stalci za zvučnike          |
       | retro-lamps       | Retro lampe i lusteri       |
       | side-tables       | Pomoćni stočići             |
-      | nightstands       | Noćni stočići               |
 
   Scenario Outline: Order button is enabled for "<model>"
     Given I open the "<productCategory>" category page
@@ -26,6 +25,7 @@ Feature: Category page
       | turntable-shelves | Groove Cube         |
       | turntable-shelves | Vertical Vibe Glass |
       | turntable-shelves | Turntable Stand     |
+      | turntable-shelves | Flip Box            |
       | audio-equipment   | VISOKI STALCI ZA ZVUČNIKE |
       | audio-equipment   | VISOKI STALCI ZA ZVUČNIKE V2 |
       | audio-equipment   | STONI STALAK ZA ZVUČNIK |
@@ -42,8 +42,6 @@ Feature: Category page
       | side-tables       | STOČIĆ - GRIFOVANI METAL |
       | side-tables       | STOČIĆ - DRVENA PODLOGA |
       | side-tables       | STOČIĆ - HRASTOV KOMAD |
-      | nightstands       | NOĆNI STOČIĆ MODEL 1 |
-      | nightstands       | NOĆNI STOČIĆ MODEL 2 |
 
   Scenario: Order button is disabled for discontinued "The Master Stack"
     Given I open the "turntable-shelves" category page
@@ -57,10 +55,9 @@ Feature: Category page
     Examples:
       | productCategory   | categoryName                |
       | turntable-shelves | Police i stalci za gramofon |
-      | audio-equipment   | Audio oprema                |
+      | audio-equipment   | Stalci za zvučnike          |
       | retro-lamps       | Retro lampe i lusteri       |
       | side-tables       | Pomoćni stočići             |
-      | nightstands       | Noćni stočići               |
 
   Scenario: "Nazad na proizvode" returns to the products index
     Given I open the "turntable-shelves" category page
@@ -81,7 +78,6 @@ Feature: Category page
       | audio-equipment |
       | retro-lamps     |
       | side-tables     |
-      | nightstands     |
 
   Scenario Outline: Materials are shown for "<model>"
     Given I open the "<productCategory>" category page
@@ -94,9 +90,8 @@ Feature: Category page
       | audio-equipment   | POSTOLJE ZA ZVUČNIK      |
       | retro-lamps       | Industrijski luster      |
       | side-tables       | STOČIĆ - GRIFOVANI METAL |
-      | nightstands       | NOĆNI STOČIĆ MODEL 1     |
 
-  # retro-lamps, side-tables and nightstands are made to order and don't list dimensions upfront.
+  # retro-lamps and side-tables are made to order and don't list dimensions upfront.
   Scenario Outline: Dimensions are shown for "<model>"
     Given I open the "<productCategory>" category page
     When I find the "<model>" product
@@ -107,7 +102,7 @@ Feature: Category page
       | turntable-shelves | Spin & Store        |
       | audio-equipment   | POSTOLJE ZA ZVUČNIK |
 
-  # audio-equipment, retro-lamps, side-tables and nightstands are made to order and don't list a price upfront.
+  # audio-equipment, retro-lamps and side-tables are made to order and don't list a price upfront.
   Scenario Outline: Price is shown for "<model>"
     Given I open the "<productCategory>" category page
     When I find the "<model>" product

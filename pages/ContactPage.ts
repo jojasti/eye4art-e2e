@@ -36,7 +36,7 @@ export class ContactPage extends BasePage {
 
     // Naslovi
     this.headingPage = page.getByRole('heading', {
-      name: 'KONTAKTIRAJTE NAS',
+      name: 'KONTAKTIRAJ NAS',
       exact: true,
     });
 
@@ -51,11 +51,11 @@ export class ContactPage extends BasePage {
     });
 
     // Contact forma
-    this.nameLabel = page.getByText('VAŠE IME', {
+    this.nameLabel = page.getByText('TVOJE IME', {
       exact: true,
     });
 
-    this.emailLabel = page.getByText('VAŠ EMAIL', {
+    this.emailLabel = page.getByText('TVOJ EMAIL', {
       exact: true,
     });
 
@@ -63,15 +63,15 @@ export class ContactPage extends BasePage {
       exact: true,
     });
 
-    this.messageLabel = page.getByText('VAŠA PORUKA', {
+    this.messageLabel = page.getByText('TVOJA PORUKA', {
       exact: true,
     });
 
-    this.nameInput = page.getByRole('textbox', { name: 'Unesite vaše ime', exact: true });
-    this.emailInput = page.getByRole('textbox', { name: 'vas@email.com', exact: true });
+    this.nameInput = page.getByRole('textbox', { name: 'Unesi svoje ime', exact: true });
+    this.emailInput = page.getByRole('textbox', { name: 'tvoj@email.com', exact: true });
     this.phoneInput = page.getByRole('textbox', { name: '+381 ...', exact: true });
     this.messageInput = page.getByRole('textbox', {
-      name: 'Kako vam možemo pomoći?',
+      name: 'Kako možemo da ti pomognemo?',
       exact: true,
     });
 
@@ -114,7 +114,7 @@ export class ContactPage extends BasePage {
     });
 
     this.allReviewsTitle = page.getByRole('link', {
-      name: 'Pogledajte sve recenzije i ostavite svoju',
+      name: 'Pogledaj sve recenzije i ostavi svoju',
     });
   }
 
@@ -124,7 +124,7 @@ export class ContactPage extends BasePage {
 
   async verifyPageIsOpened() {
     await expect(this.headingPage).toBeVisible();
-    await expect(this.headingPage).toHaveText('KONTAKTIRAJTE NAS');
+    await expect(this.headingPage).toHaveText('KONTAKTIRAJ NAS');
 
     await expect(this.contactInfo).toBeVisible();
     await expect(this.contactInfo).toHaveText('KONTAKT INFORMACIJE');
@@ -135,16 +135,16 @@ export class ContactPage extends BasePage {
 
   async verifyContactForm() {
     await expect(this.nameLabel).toBeVisible();
-    await expect(this.nameLabel).toHaveText('VAŠE IME');
+    await expect(this.nameLabel).toHaveText('TVOJE IME');
 
     await expect(this.emailLabel).toBeVisible();
-    await expect(this.emailLabel).toHaveText('VAŠ EMAIL');
+    await expect(this.emailLabel).toHaveText('TVOJ EMAIL');
 
     await expect(this.phoneLabel).toBeVisible();
     await expect(this.phoneLabel).toHaveText('TELEFON');
 
     await expect(this.messageLabel).toBeVisible();
-    await expect(this.messageLabel).toHaveText('VAŠA PORUKA');
+    await expect(this.messageLabel).toHaveText('TVOJA PORUKA');
 
     await expect(this.nameInput).toBeVisible();
     await expect(this.emailInput).toBeVisible();
@@ -184,6 +184,6 @@ export class ContactPage extends BasePage {
 
   async verifyAllReviewsLink() {
     await expect(this.allReviewsTitle).toBeVisible();
-    await expect(this.allReviewsTitle).toContainText('Pogledajte sve recenzije i ostavite svoju');
+    await expect(this.allReviewsTitle).toContainText('Pogledaj sve recenzije i ostavi svoju');
   }
 }
