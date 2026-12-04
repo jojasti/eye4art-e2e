@@ -3,14 +3,14 @@ import { BasePage } from './BasePage';
 import { HOME, PRODUCTS, TURNTABLE_SHELVES } from './constants/links';
 
 export class HomePage extends BasePage {
-  readonly exploreProductsLink: Locator;
+  readonly allProductsLink: Locator;
   readonly viewAllTurntableModelsLink: Locator;
   readonly productsGrid: Locator;
   readonly reviewsSection: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.exploreProductsLink = page.getByRole('link', { name: 'Istraži proizvode' });
+    this.allProductsLink = page.getByRole('link', { name: 'Svi proizvodi' });
     this.viewAllTurntableModelsLink = page.getByRole('link', { name: 'Pogledaj sve modele' });
     this.productsGrid = page
       .locator('section')
@@ -22,8 +22,8 @@ export class HomePage extends BasePage {
     await this.open(HOME);
   }
 
-  async openExploreProducts() {
-    await this.exploreProductsLink.click();
+  async openAllProducts() {
+    await this.allProductsLink.click();
   }
 
   async verifyOnProductsPage() {

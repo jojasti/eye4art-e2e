@@ -54,7 +54,7 @@ export class CategoryPage extends BasePage {
     await expect(this.products.first()).toBeVisible();
     const cards = await this.products.all();
     for (const card of cards) {
-      await expect(card.getByText(ALLOWED_STOCK_STATUS)).toBeVisible();
+      await expect(card.getByText(ALLOWED_STOCK_STATUS).first()).toBeVisible();
     }
   }
 

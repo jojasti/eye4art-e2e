@@ -18,7 +18,7 @@ export class FooterPage extends BasePage {
     this.emailLink = this.footer.getByRole('link', { name: 'nemanja.kopanlija@gmail.com' });
     this.instagramLink = this.footer.getByRole('link', { name: 'Instagram', exact: true });
     this.facebookLink = this.footer.getByRole('link', { name: 'Facebook', exact: true });
-    this.whatsappLink = page.getByRole('link', { name: 'Kontaktirajte nas na WhatsApp' });
+    this.whatsappLink = page.getByRole('link', { name: 'Kontaktiraj nas na WhatsApp' });
   }
 
   async verifyContactLinksAreCorrect() {
