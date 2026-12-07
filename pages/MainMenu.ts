@@ -13,8 +13,8 @@ export class MainMenu extends BasePage {
     this.nav = page.getByRole('navigation');
     this.header = page.getByRole('banner');
     this.menuToggleButton = this.nav.getByRole('button', { name: 'Toggle menu' });
-    this.englishButton = this.nav.getByRole('button', { name: 'English', exact: true });
-    this.serbianButton = this.nav.getByRole('button', { name: 'Srpski', exact: true });
+    this.englishButton = this.nav.getByRole('button', { name: 'EN - English', exact: true });
+    this.serbianButton = this.nav.getByRole('button', { name: 'RS - Srpski', exact: true });
   }
 
   // On mobile the menu links are hidden until the hamburger button is clicked.
