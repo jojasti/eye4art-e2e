@@ -114,7 +114,8 @@ export class ContactPage extends BasePage {
     });
 
     this.allReviewsTitle = page.getByRole('link', {
-      name: 'Pogledaj sve recenzije i ostavi svoju',
+      name: 'Sve recenzije na Google-u',
+      exact: true,
     });
   }
 
@@ -184,6 +185,6 @@ export class ContactPage extends BasePage {
 
   async verifyAllReviewsLink() {
     await expect(this.allReviewsTitle).toBeVisible();
-    await expect(this.allReviewsTitle).toContainText('Pogledaj sve recenzije i ostavi svoju');
+    await expect(this.allReviewsTitle).toContainText('Sve recenzije na Google-u');
   }
 }
