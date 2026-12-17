@@ -25,7 +25,7 @@ Feature: Category page
       | turntable-shelves | Groove Cube         |
       | turntable-shelves | Vertical Vibe Glass |
       | turntable-shelves | Turntable Stand     |
-      | turntable-shelves | Flip Box            |
+      | record-storage    | Flip Box            |
       | audio-equipment   | VISOKI STALCI ZA ZVUČNIKE |
       | audio-equipment   | VISOKI STALCI ZA ZVUČNIKE V2 |
       | audio-equipment   | STONI STALAK ZA ZVUČNIK |
