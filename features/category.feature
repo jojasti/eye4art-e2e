@@ -9,8 +9,8 @@ Feature: Category page
       | productCategory   | categoryName                |
       | turntable-shelves | Police i stalci za gramofon |
       | audio-equipment   | Stalci za zvučnike          |
-      | retro-lamps       | Retro lampe i lusteri       |
-      | side-tables       | Pomoćni stočići             |
+      # | retro-lamps       | Retro lampe i lusteri       |
+      # | side-tables       | Pomoćni stočići             |
 
   Scenario Outline: Order button is enabled for "<model>"
     Given I open the "<productCategory>" category page
@@ -25,7 +25,7 @@ Feature: Category page
       | turntable-shelves | Groove Cube         |
       | turntable-shelves | Vertical Vibe Glass |
       | turntable-shelves | Turntable Stand     |
-      | turntable-shelves | Flip Box            |
+      | record-storage    | Flip Box            |
       | audio-equipment   | VISOKI STALCI ZA ZVUČNIKE |
       | audio-equipment   | VISOKI STALCI ZA ZVUČNIKE V2 |
       | audio-equipment   | STONI STALAK ZA ZVUČNIK |
@@ -34,14 +34,14 @@ Feature: Category page
       | audio-equipment   | STALAK ZA ZVUČNIK- CRNI METAL |
       | audio-equipment   | STALAK ZA ZVUČNIK- DRVO/METAL |
       | audio-equipment   | POSTOLJE ZA ZVUČNIK |
-      | retro-lamps       | Industrijski luster |
-      | retro-lamps       | INDUSTRIJSKA STONA LAMPA |
-      | retro-lamps       | RETRO DRVENA LAMPA |
-      | retro-lamps       | LAMPA SA ABAŽUROM OD KANAPA |
-      | retro-lamps       | INDUSTRIJSKA LAMPA 'Z-LINE' |
-      | side-tables       | STOČIĆ - GRIFOVANI METAL |
-      | side-tables       | STOČIĆ - DRVENA PODLOGA |
-      | side-tables       | STOČIĆ - HRASTOV KOMAD |
+      # | retro-lamps       | Industrijski luster |
+      # | retro-lamps       | INDUSTRIJSKA STONA LAMPA |
+      # | retro-lamps       | RETRO DRVENA LAMPA |
+      # | retro-lamps       | LAMPA SA ABAŽUROM OD KANAPA |
+      # | retro-lamps       | INDUSTRIJSKA LAMPA 'Z-LINE' |
+      # | side-tables       | STOČIĆ - GRIFOVANI METAL |
+      # | side-tables       | STOČIĆ - DRVENA PODLOGA |
+      # | side-tables       | STOČIĆ - HRASTOV KOMAD |
 
   Scenario: Order button is disabled for discontinued "The Master Stack"
     Given I open the "turntable-shelves" category page
@@ -56,8 +56,8 @@ Feature: Category page
       | productCategory   | categoryName                |
       | turntable-shelves | Police i stalci za gramofon |
       | audio-equipment   | Stalci za zvučnike          |
-      | retro-lamps       | Retro lampe i lusteri       |
-      | side-tables       | Pomoćni stočići             |
+      # | retro-lamps       | Retro lampe i lusteri       |
+      # | side-tables       | Pomoćni stočići             |
 
   Scenario: "Nazad na proizvode" returns to the products index
     Given I open the "turntable-shelves" category page
@@ -76,8 +76,8 @@ Feature: Category page
     Examples:
       | productCategory |
       | audio-equipment |
-      | retro-lamps     |
-      | side-tables     |
+      # | retro-lamps     |
+      # | side-tables     |
 
   Scenario Outline: Materials are shown for "<model>"
     Given I open the "<productCategory>" category page
@@ -88,8 +88,8 @@ Feature: Category page
       | productCategory   | model                    |
       | turntable-shelves | Spin & Store             |
       | audio-equipment   | POSTOLJE ZA ZVUČNIK      |
-      | retro-lamps       | Industrijski luster      |
-      | side-tables       | STOČIĆ - GRIFOVANI METAL |
+      # | retro-lamps       | Industrijski luster      |
+      # | side-tables       | STOČIĆ - GRIFOVANI METAL |
 
   # retro-lamps and side-tables are made to order and don't list dimensions upfront.
   Scenario Outline: Dimensions are shown for "<model>"

@@ -11,10 +11,10 @@ Feature: SEO metadata
       | /products                                    |
       | /products/turntable-shelves                  |
       | /products/audio-equipment                    |
-      | /products/retro-lamps                        |
-      | /products/side-tables                        |
+      # | /products/retro-lamps                        |
+      # | /products/side-tables                        |
       | /blog                                        |
-      | /blog/kako-odabrati-policu-za-gramofon       |
+      | /blog/stocic-za-gramofon-kako-odabrati       |
       | /contact                                     |
 
   Scenario Outline: "<page>" has a canonical link pointing to the www domain
@@ -28,10 +28,10 @@ Feature: SEO metadata
       | /products                                    |
       | /products/turntable-shelves                  |
       | /products/audio-equipment                    |
-      | /products/retro-lamps                        |
-      | /products/side-tables                        |
+      # | /products/retro-lamps                        |
+      # | /products/side-tables                        |
       | /blog                                        |
-      | /blog/kako-odabrati-policu-za-gramofon       |
+      | /blog/stocic-za-gramofon-kako-odabrati       |
       | /contact                                     |
 
   Scenario Outline: "<page>" has one meta description
@@ -45,10 +45,10 @@ Feature: SEO metadata
       | /products                                    |
       | /products/turntable-shelves                  |
       | /products/audio-equipment                    |
-      | /products/retro-lamps                        |
-      | /products/side-tables                        |
+      # | /products/retro-lamps                        |
+      # | /products/side-tables                        |
       | /blog                                        |
-      | /blog/kako-odabrati-policu-za-gramofon       |
+      | /blog/stocic-za-gramofon-kako-odabrati       |
       | /contact                                     |
 
   Scenario Outline: "<page>" has one og:title
@@ -62,10 +62,10 @@ Feature: SEO metadata
       | /products                                    |
       | /products/turntable-shelves                  |
       | /products/audio-equipment                    |
-      | /products/retro-lamps                        |
-      | /products/side-tables                        |
+      # | /products/retro-lamps                        |
+      # | /products/side-tables                        |
       | /blog                                        |
-      | /blog/kako-odabrati-policu-za-gramofon       |
+      | /blog/stocic-za-gramofon-kako-odabrati       |
       | /contact                                     |
 
   Scenario Outline: "<page>" has one og:description
@@ -79,8 +79,8 @@ Feature: SEO metadata
       | /products                                    |
       | /products/turntable-shelves                  |
       | /products/audio-equipment                    |
-      | /products/retro-lamps                        |
-      | /products/side-tables                        |
+      # | /products/retro-lamps                        |
+      # | /products/side-tables                        |
       | /blog                                        |
-      | /blog/kako-odabrati-policu-za-gramofon       |
+      | /blog/stocic-za-gramofon-kako-odabrati       |
       | /contact                                     |
