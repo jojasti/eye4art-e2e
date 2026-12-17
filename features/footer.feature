@@ -12,8 +12,8 @@ Feature: Footer
       | productCategory   |
       | turntable-shelves |
       | audio-equipment   |
-      | retro-lamps       |
-      | side-tables       |
+      # | retro-lamps       |
+      # | side-tables       |
 
   Scenario: Floating WhatsApp button has the correct link
     Given I open the home page

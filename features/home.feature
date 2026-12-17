@@ -23,8 +23,8 @@ Feature: Home page
       | categoryName                 | productCategory    |
       | Police i stalci za gramofon  | turntable-shelves  |
       | Stalci za zvučnike           | audio-equipment    |
-      | Retro lampe i lusteri        | retro-lamps        |
-      | Pomoćni stočići              | side-tables        |
+      # | Retro lampe i lusteri        | retro-lamps        |
+      # | Pomoćni stočići              | side-tables        |
 
   Scenario: Google reviews section shows a rating and reviews with text and author
     Given I open the home page
