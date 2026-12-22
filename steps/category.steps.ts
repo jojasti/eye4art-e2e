@@ -61,3 +61,57 @@ Then('dimensions are shown', async ({ categoryPage }) => {
 Then('the price is shown', async ({ categoryPage }) => {
   await categoryPage.verifyPriceIsShown();
 });
+
+When('I start ordering it', async ({ categoryPage }) => {
+  await categoryPage.startOrdering();
+});
+
+When('I choose to order by email', async ({ orderModal }) => {
+  await orderModal.openEmailForm();
+});
+
+When('I send the order inquiry', async ({ orderModal }) => {
+  await orderModal.sendOrderInquiry();
+});
+
+When('I go back to the order channels', async ({ orderModal }) => {
+  await orderModal.goBackToOrderChannels();
+});
+
+When('I close the order modal', async ({ orderModal }) => {
+  await orderModal.close();
+});
+
+Then('the order modal is open for {string}', async ({ orderModal }, model: string) => {
+  await orderModal.verifyIsOpenForProduct(model);
+});
+
+Then('the order modal is closed', async ({ orderModal }) => {
+  await orderModal.verifyIsClosed();
+});
+
+Then(
+  'the order modal offers WhatsApp, phone and email for {string}',
+  async ({ orderModal }, model: string) => {
+    await orderModal.verifyOrderChannelsAreOffered(model);
+  },
+);
+
+Then(
+  'the order form asks for my details and mentions {string}',
+  async ({ orderModal }, model: string) => {
+    await orderModal.verifyEmailFormAsksForContactDetails(model);
+  },
+);
+
+Then('the studio receives an inquiry for {string}', async ({ orderModal }, model: string) => {
+  await orderModal.verifyInquiryWasSentFor(model);
+});
+
+Then('no inquiry was sent', async ({ orderModal }) => {
+  await orderModal.verifyNoInquiryWasSent();
+});
+
+Then('a request to the newsletter endpoint is blocked', async ({ categoryPage }) => {
+  await categoryPage.verifySubscribeEndpointIsBlocked();
+});

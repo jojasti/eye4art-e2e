@@ -83,7 +83,10 @@ primi gramofon na vrhu..."`; order button text `NIJE NA STANJU` (`disabled: true
   "Noćni Stočići", now matching the page heading. The other 3 mismatched labels ("Police za
   Gramofon", "Industrijske Lampe", "Postolja za Zvučnike") are unchanged and stay as-is on
   purpose — an owner decision for SEO (these labels target different search keywords than the
-  page headings themselves).
+  page headings themselves). Re-checked 2026-12-22: the footer now lists 3 categories, and the
+  new one, "Police i stalci za ploče" → `/products/record-storage`, **does** match its page
+  heading. Of the two remaining visible labels, "Police za Gramofon" and "Postolja za Zvučnike"
+  still differ from their pages' headings, by the same owner decision.
 
 ### 6. Every page ships two conflicting `<meta name="description">` tags
 
@@ -124,17 +127,21 @@ Found on 2026-09-25 with Playwright MCP while adding the English coverage. After
 `English` (`localStorage["eye4art-lang"] = "en"`), headings, menu and most labels switch, but
 these UI strings do not:
 
-- **Page:** `/contact`
+- **Page:** `/contact` — **FIXED** (re-checked 2026-12-22)
   - **Expected:** every contact form label in English, like its siblings.
-  - **Actual:** the phone field label stays **"Telefon"**, while the other labels read
+  - **Actual:** the phone field label stayed **"Telefon"**, while the other labels read
     "YOUR NAME", "YOUR EMAIL", "YOUR MESSAGE" and the button reads "SEND MESSAGE".
   - **Evidence:** snapshot of the form in English mode: `text: YOUR NAME`,
     `text: YOUR EMAIL`, `text: Telefon`, `text: YOUR MESSAGE`, `button "SEND MESSAGE"`.
-- **Page:** `/`
+  - **Status:** Fixed on production. The label now reads **"PHONE"** — all four labels are
+    English: `YOUR NAME`, `YOUR EMAIL`, `PHONE`, `YOUR MESSAGE`.
+- **Page:** `/` — **FIXED** (re-checked 2026-12-22)
   - **Expected:** the Google reviews link in English, like the contact page's
     "See all reviews and leave yours".
-  - **Actual:** link text stays **"Sve recenzije na Google-u"**.
+  - **Actual:** link text stayed **"Sve recenzije na Google-u"**.
   - **Evidence:** `main a` in English mode: `"Sve recenzije na Google-u" -> https://share.google/QIooFGi7nJu3SztKv`.
+  - **Status:** Fixed on production. The link now reads **"All reviews on Google"** in English
+    mode, on both `/` and `/contact`.
 - **Page:** `/blog`
   - **Expected:** the blog list UI (not the posts themselves) in English.
   - **Actual:** every card still shows **"Čitaj više"** and **"min čitanja"**, and dates
@@ -142,6 +149,9 @@ these UI strings do not:
     intentional (Serbian-only content).
   - **Evidence:** card link text in English mode:
     `"6. август 2026.•3 min čitanjaPostolje ili Stalak za Zvučnik ..."`, `"Čitaj više→"`.
+  - **Status:** Still open, re-confirmed 2026-12-22. The newest card reads
+    `"17. децембар 2026. • 2 MIN ČITANJA"` with `"Čitaj više→"` in English mode. The two other
+    items of finding #7 are now fixed; only the blog remains.
 - **Not tested yet:** the correct English wording is the owner's call, so no `@fixme` scenario
   was written with an invented expected text. Once the English strings are decided, add them
   to the English scenario in `navigation.feature`.
@@ -153,3 +163,33 @@ these UI strings do not:
 - **Actual:** it returns HTTP 200 with the home page content
 - **Impact:** search engines can treat any random URL as a real page (soft 404). Tests that only check status 200 cannot detect a deleted page
 - **Fix:** site side, Vercel routing should return 404 for unknown paths. When fixed, remove `@fixme`
+
+---
+
+## The product like counter has no backend (not a bug — a note for test design)
+
+- **Page:** every product card, the `🤍` control
+- **Behaviour:** the handler writes only `localStorage` (`product-likes-v2`,
+  `product-liked-v2`) over a hardcoded baseline per product, read back as
+  `Math.max(baseline, stored)`. There is **no network call**, and `/api/likes` is not deployed
+  (`GET /api/likes` returns the SPA HTML with `200 text/html`, exactly like any unknown path).
+- **Why it is here:** so nobody mistakes the like button for a write to production. Clicking it
+  is safe in a read-only suite. But the count is per-browser, so **no test may assert a specific
+  number** — only that the control renders.
+
+## The order modal is not exposed as a dialog
+
+- **Page:** every category page, the "Kako želiš da naručiš?" modal (the site's only checkout)
+- **Expected:** a modal carries `role="dialog"` and `aria-modal="true"`, the way the site's own
+  3D/AR modal already does (`role="dialog"`, `aria-modal="true"`,
+  `aria-label="Vidi policu u svojoj sobi"`).
+- **Actual:** the order modal has none of them, and no `data-testid` either. Screen-reader users
+  are not told a dialog opened, and focus is not announced as trapped.
+- **Evidence:** live DOM of the panel:
+  `<div class="fixed inset-0 z-[200] ..."><div class="bg-zinc-900 ..."><h3>Kako želiš da naručiš?</h3>`
+  — no `role`, no `aria-modal`, no `data-testid` on either element.
+- **Impact:** accessibility on the one flow that produces orders. It also forces the test suite
+  to scope the modal structurally (`heading.locator('..')`) instead of by role, which is the one
+  place the suite steps outside the testid/role/text locator ladder.
+- **Fix:** site side — add `role="dialog"` and `aria-modal="true"`, as the 3D modal already has.
+  Then `OrderModal` can scope by `getByRole('dialog')` and the structural locator goes away.
