@@ -1,6 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { EMAIL_HREF, FACEBOOK_URL, INSTAGRAM_URL, PHONE_HREF } from './constants/generic';
+import {
+  EMAIL_HREF,
+  FACEBOOK_URL,
+  INSTAGRAM_URL,
+  PHONE_HREF,
+  EMAIL_ADDRESS,
+} from './constants/generic';
 import { CONTACT } from './constants/links';
 
 export class ContactPage extends BasePage {
@@ -105,7 +111,7 @@ export class ContactPage extends BasePage {
     });
 
     this.emailLink = contactSection.getByRole('link', {
-      name: 'nemanja.kopanlija@gmail.com',
+      name: EMAIL_ADDRESS,
       exact: true,
     });
 
@@ -170,7 +176,7 @@ export class ContactPage extends BasePage {
     await expect(this.phoneLink).toHaveText('+381 65 510 7517');
 
     await expect(this.emailLink).toBeVisible();
-    await expect(this.emailLink).toHaveText('nemanja.kopanlija@gmail.com');
+    await expect(this.emailLink).toHaveText(EMAIL_ADDRESS);
 
     await expect(this.location).toBeVisible();
     await expect(this.location).toHaveText('Beograd, Srbija');

@@ -6,14 +6,14 @@ const ALLOWED_STOCK_STATUS = /✓ Na stanju|Izrada \d+-\d+ radnih dana|NIJE NA S
 
 export class CategoryPage extends BasePage {
   readonly products: Locator;
-  readonly backToProductsLink: Locator;
+  readonly categoryTabs: Locator;
   readonly quizButton: Locator;
   private selectedProduct?: Locator;
 
   constructor(page: Page) {
     super(page);
     this.products = page.getByTestId('product-card');
-    this.backToProductsLink = page.getByRole('link', { name: 'Nazad na proizvode' });
+    this.categoryTabs = page.getByRole('navigation', { name: 'Kategorije proizvoda' });
     this.quizButton = page.getByRole('button', { name: /uradi quiz/i });
   }
 
@@ -58,12 +58,13 @@ export class CategoryPage extends BasePage {
     }
   }
 
-  async goBackToProducts() {
-    await this.backToProductsLink.click();
+  async openCategoryTab(categoryName: string, mobileCategoryName: string) {
+    const tabName = new RegExp(`^(${categoryName}|${mobileCategoryName})$`, 'i');
+    await this.categoryTabs.getByRole('link', { name: tabName }).click();
   }
 
-  async verifyOnProductsPage() {
-    await this.assertUrl(PRODUCTS);
+  async verifyOnCategoryPage(productCategory: string) {
+    await this.assertUrl(`${PRODUCTS}/${productCategory}`);
   }
 
   async verifyQuizButtonIsShown() {
