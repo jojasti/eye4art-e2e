@@ -26,7 +26,7 @@ export class CategoryPage extends BasePage {
   }
 
   async findProductByModel(model: string) {
-    const escapedModel = model.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escapedModel = this.escapeForRegExp(model);
     const modelHeading = this.page.getByRole('heading', {
       name: new RegExp(`${escapedModel}(\\s+[-–—]|$)`),
     });
@@ -40,6 +40,33 @@ export class CategoryPage extends BasePage {
     }
     const orderButton = this.selectedProduct.getByRole('button', { name: /^poruči$/i });
     await expect(orderButton).toBeEnabled();
+  }
+
+  // Opens the shared order modal for the product picked by findProductByModel.
+  // The modal itself belongs to OrderModal.
+  async startOrdering() {
+    if (!this.selectedProduct) {
+      throw new Error('No product selected. Call findProductByModel first.');
+    }
+    await this.selectedProduct.getByRole('button', { name: /^poruči$/i }).click();
+  }
+
+  // Guards the global block in fixtures/fixtures.ts: the newsletter posts to this same-origin
+  // endpoint, which is live on production. A GET is used because it writes nothing even if the
+  // block were broken (production answers 405), so the probe itself can never add a subscriber.
+  async verifySubscribeEndpointIsBlocked() {
+    const outcome = await this.page.evaluate(async () => {
+      try {
+        const response = await fetch('/api/subscribe');
+        return { blocked: false, status: response.status };
+      } catch {
+        return { blocked: true, status: null };
+      }
+    });
+    expect(outcome, 'the global /api/subscribe block let a request through').toEqual({
+      blocked: true,
+      status: null,
+    });
   }
 
   async verifyOrderButtonIsDisabled(buttonText: string) {

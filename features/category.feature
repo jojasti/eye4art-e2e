@@ -117,3 +117,65 @@ Feature: Category page
     Examples:
       | productCategory   | model               |
       | turntable-shelves | Spin & Store        |
+
+  # The order modal is the only checkout the site has. It is shared with the quiz, so its
+  # page object is pages/OrderModal.ts. The email form is always intercepted - the EmailJS
+  # route is blocked globally in the fixture and taken over by OrderModal to inspect it.
+  @critical
+  Scenario Outline: Ordering "<model>" opens the order modal with every order channel
+    Given I open the "<productCategory>" category page
+    When I find the "<model>" product
+    And I start ordering it
+    Then the order modal is open for "<model>"
+    And the order modal offers WhatsApp, phone and email for "<model>"
+
+    Examples:
+      | productCategory   | model               |
+      | turntable-shelves | Spin & Store        |
+      | record-storage    | Flip Box            |
+      | audio-equipment   | POSTOLJE ZA ZVUČNIK |
+
+  Scenario: Closing the order modal leaves the product orderable
+    Given I open the "turntable-shelves" category page
+    When I find the "Spin & Store" product
+    And I start ordering it
+    And I close the order modal
+    Then the order modal is closed
+    And the order button is enabled
+
+  @critical
+  Scenario: The order form is prefilled with the product being ordered
+    Given I open the "turntable-shelves" category page
+    When I find the "Spin & Store" product
+    And I start ordering it
+    And I choose to order by email
+    Then the order form asks for my details and mentions "Spin & Store"
+
+  @critical
+  Scenario Outline: Ordering "<model>" by email sends it to the studio
+    Given I open the "<productCategory>" category page
+    When I find the "<model>" product
+    And I start ordering it
+    And I choose to order by email
+    And I send the order inquiry
+    Then the studio receives an inquiry for "<model>"
+
+    Examples:
+      | productCategory   | model        |
+      | turntable-shelves | Spin & Store |
+      | record-storage    | Flip Box     |
+
+  Scenario: Going back from the order form sends nothing
+    Given I open the "turntable-shelves" category page
+    When I find the "Spin & Store" product
+    And I start ordering it
+    And I choose to order by email
+    And I go back to the order channels
+    Then the order modal offers WhatsApp, phone and email for "Spin & Store"
+    And no inquiry was sent
+
+  # Guards the global block added for the newsletter endpoint, before any newsletter scenario
+  # is written. The probe is a GET, which writes nothing even if the block ever breaks.
+  Scenario: No test can reach the newsletter endpoint
+    Given I open the "turntable-shelves" category page
+    Then a request to the newsletter endpoint is blocked

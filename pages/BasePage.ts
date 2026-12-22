@@ -11,9 +11,13 @@ export class BasePage {
     await this.page.goto(path, { waitUntil: 'domcontentloaded' });
   }
 
+  // Shared by every page object that builds a locator from a product or page name.
+  protected escapeForRegExp(text: string) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
   async assertTitleContains(text: string) {
-    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    await expect(this.page).toHaveTitle(new RegExp(escaped));
+    await expect(this.page).toHaveTitle(new RegExp(this.escapeForRegExp(text)));
   }
 
   async assertHeading(text: string, level: number) {

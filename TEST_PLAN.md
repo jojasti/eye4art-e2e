@@ -1,296 +1,396 @@
 # Test plan — eye4artstudio.com
 
-Built by exploring the live production site with Playwright MCP on 2026-09-21.
-Covers every route currently reachable from the main navigation and footer:
-`/`, `/about`, `/products`, `/products/<category>` (×5), `/blog`, `/blog/<post>`, `/contact`.
+Re-audited against the live production site with Playwright MCP on **2026-12-22**.
+This revision replaces the September implementation plan (that work is done and merged); it is now
+a **gap audit**: what the suite covers, what is outdated, and what is missing, ordered by business
+priority.
 
-Legend: **critical** = sales, ordering, contact (money-impacting or lead-impacting).
-**high** = navigation/funnel integrity. **normal** = content/brand, low business risk.
+Routes live today: `/`, `/about`, `/products`, `/products/<category>` (×5 — three in the
+navigation, two reachable only by URL), `/blog`, `/blog/<post>` (×15), `/contact`.
 
-No test in this plan submits the contact form for real. The contact form posts through EmailJS
-(`api.emailjs.com`) — that domain is blocked globally in the test fixture, the same way analytics
-is, so **no test run can ever send a real message, even by mistake.** Scenario 19 then re-routes
-that same blocked pattern with its own `page.route` handler to inspect the intercepted request
-instead of letting it through.
+Legend: **critical** = ordering and contact (money- or lead-impacting). **high** = funnel and
+navigation integrity. **normal** = content/brand, low business risk.
 
-`FINDINGS.md` already has 7 confirmed content/behavior mismatches from this exploration pass —
-see the note at the end of this plan for how each one is handled.
+Changes the owner confirmed as intentional (not bugs, not findings):
 
----
-
-## 1. `category.feature` → `category.steps.ts` → `pages/CategoryPage.ts` (existing file, extend)
-
-Already implemented: category heading + products visible for all 5 categories; order button
-enabled for the 6 turntable-shelves models; order button disabled for "The Master Stack" (done).
-
-Gaps found by exploring all 5 category pages:
-
-| #   | Scenario                                                                    | Checks                                                                                        | Why it matters                                                                                                                                                                                                                                                                                                              | Priority                                                                                                                                            |
-| --- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Order button is enabled for `<model>` — **audio-equipment** (8 models)      | Same as existing turntable-shelves check, new Examples rows                                   | Order button is the only path to a sale on this page; currently only 1 of 5 categories is covered                                                                                                                                                                                                                           | **critical** `@critical`                                                                                                                            |
-| 2   | Order button is enabled for `<model>` — **retro-lamps** (5 models)          | Same                                                                                          | Same                                                                                                                                                                                                                                                                                                                        | **critical** `@critical`                                                                                                                            |
-| 3   | Order button is enabled for `<model>` — **side-tables** (3 models)          | Same                                                                                          | Same                                                                                                                                                                                                                                                                                                                        | **critical** `@critical`                                                                                                                            |
-| 4   | Order button is enabled for `<model>` — **nightstands** (2 models)          | Same                                                                                          | Same                                                                                                                                                                                                                                                                                                                        | **critical** `@critical`                                                                                                                            |
-| 5   | Stock status is shown for `<model>`                                         | The paragraph under the order button matches one of 3 allowed states — `/✓ Na stanju          | Izrada \d+-\d+ radnih dana                                                                                                                                                                                                                                                                                                  | NIJE NA STANJU/` — checked generically for every card, **never** mapped to a specific model, since which model has which state changes week to week | Customers rely on this line to know when they'll receive the item — wrong/missing status is a support-ticket generator | high |
-| 6   | "Nazad na proizvode" link returns to the products index                     | Clicking it lands on `/products`                                                              | Broken breadcrumb strands a shopper mid-funnel                                                                                                                                                                                                                                                                              | high                                                                                                                                                |
-| 7   | The quiz button is shown on turntable-shelves and on no other category page | The `uradi quiz` button is visible on `/products/turntable-shelves` and absent on the other 4 | **Rewritten 2026-09-28.** The category page owns only the quiz _entry point_; everything inside the modal moved to `quiz.feature` (section 10) when the quiz was rebuilt with 6 questions. The quiz only recommends turntable shelves, so offering it on lamps or nightstands would point buyers at the wrong products      | high                                                                                                                                                |
-| 8   | Quiz modal closes via "Close"/"Zatvori"                                     | Modal is gone, page underneath usable again                                                   | **Moved 2026-09-28 to section 10** — closing, reopening and restarting the quiz are covered there now, together with the rest of the modal. A stuck modal blocks the whole page, including the order buttons                                                                                                                | high                                                                                                                                                |
-| 9   | Materials and dimensions text exists for `<model>`                          | The two `<p>` lines under the description are non-empty                                       | Factual spec data (not marketing copy) — missing data is a real defect, but exact wording will change per product, so only existence is checked                                                                                                                                                                             | normal                                                                                                                                              |
-| 10  | Price is shown for `<model>`                                                | The card shows a `€` price above the order button                                             | **Finding #6**: confirmed missing entirely on retro-lamps, side-tables and nightstands today. This scenario is written to the correct expectation and will be tagged `@fixme` on those 3 categories' Examples rows, pointing at Finding #6, when implemented — turntable-shelves and audio-equipment rows should pass as-is | **critical** `@critical`                                                                                                                            |
-
-Removed from the original draft: visibility checks for the "like" and "Preporuči prijatelju"
-buttons. Both are dropped per review — they added no coverage worth the upkeep.
-
-Note on #1–4: model names collected via MCP (`page.evaluate` reading each card's `h3`), so
-Examples tables will use only names that actually exist on the live page, per CLAUDE.md.
+- retro-lamps and side-tables are hidden
+- the "Nazad na proizvode" link was replaced by category tabs
+- the contact email is `info@eye4artstudio.com`
+- the "Police i stalci za ploče" (`record-storage`) category was added
 
 ---
 
-## 2. `products.feature` → `products.steps.ts` → `pages/ProductsPage.ts` (existing file, extend)
+## 0. Safety: one real gap to close before any new form work
 
-Already implemented: each of the 5 category cards is visible on `/products`.
-`ProductsPage.openCategoryByName()` already exists but **no scenario calls it** — found during
-exploration.
+`fixtures/fixtures.ts` aborts only two patterns: `ANALYTICS_URL_PATTERN` and
+`EMAILJS_URL_PATTERN` (`/emailjs\.com/`).
 
-| #   | Scenario                                                                            | Checks                                                      | Why it matters                                                                                                                                    | Priority                 |
-| --- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 11  | Opening "`<category>`" from the products index navigates to the right category page | Click the card, assert URL is `/products/<productCategory>` | This is the only link between the category-overview page and the actual sales pages; a wrong `href` silently sends shoppers to the wrong products | **critical** `@critical` |
+Verified on the live bundle:
 
----
+| Form                         | Submits to                                                      | Blocked today?             |
+| ---------------------------- | --------------------------------------------------------------- | -------------------------- |
+| Contact page form            | EmailJS                                                         | **yes**, globally          |
+| Order modal email form (new) | EmailJS (`service_eo9yyzt` + auto-reply `template_rxf47y7`)     | **yes**, globally          |
+| Newsletter modal (new)       | `POST /api/subscribe` — **same origin**, a real Vercel function | **no — nothing blocks it** |
 
-## 3. `home.feature` → `home.steps.ts` → `pages/HomePage.ts` (existing file, extend)
+`GET /api/subscribe` answers `405 application/json`, so the endpoint is real and live. A single
+careless click in a newsletter test would write a real subscriber on production.
 
-Already implemented: title contains "Eye4Art Studio".
+**Action, before any newsletter scenario:** add `SUBSCRIBE_URL_PATTERN = /\/api\/subscribe/` to
+`pages/constants/generic.ts` and abort it in the global fixture next to the other two. Cheap, and
+it makes the newsletter batch safe by construction rather than by care.
 
-| #   | Scenario                                                            | Checks                                                                                                  | Why it matters                                                                                         | Priority                 |
-| --- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------ |
-| 12  | "Istraži proizvode" hero link goes to `/products`                   | URL after click                                                                                         | Primary hero CTA — first click most visitors make                                                      | **critical** `@critical` |
-| 13  | "Pogledaj sve modele" link goes to `/products/turntable-shelves`    | URL after click                                                                                         | Secondary CTA pointing straight at the flagship category                                               | high                     |
-| 14  | Each of the 5 "NAŠI PROIZVODI" grid links goes to its category page | `Scenario Outline`, URL per `<category>`                                                                | Second, more visible entry point into every category — same business risk as #11 but from the homepage | **critical** `@critical` |
-| 15  | Google reviews section shows a rating and at least one review       | "5.0" and one testimonial paragraph visible — do **not** assert the review carousel rotates (animation) | Social proof block; only existence is meaningful, per the "no timers/animations" rule                  | normal                   |
-
----
-
-## 4. `navigation.feature` → `navigation.steps.ts` → `pages/MainMenu.ts` (existing file, extend)
-
-Already implemented: each of the 5 main menu items navigates to the right path.
-
-| #   | Scenario                                                                              | Checks                                                                                                                                             | Why it matters                                                                                                    | Priority |
-| --- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------- |
-| 16  | Switching to "English" changes the menu labels                                        | After clicking `English`, menu shows HOME / ABOUT US / PRODUCTS / BLOG / CONTACT (confirmed via MCP)                                               | Site serves a bilingual audience; a broken translation toggle degrades the experience for English-speaking buyers | high     |
-| 17  | Switching back to "Srpski" restores the original labels                               | Menu shows Početna / O nama / Proizvodi / Blog / Kontakt                                                                                           | Confirms the toggle is reversible, not one-way                                                                    | normal   |
-| 17a | "`<menuItem>`" page shows the "`<englishHeading>`" heading after switching to English | Switch to English on home, open Home / About Us / Products / Contact from the English menu, assert 2 real English headings per page (read via MCP) | Proves translation reaches page content, not just the menu, and persists across navigation                        | high     |
-
-Blog is not in 17a: its h1 is "Blog" in both languages and its UI stays Serbian (Finding #7).
-
-Note: confirmed via MCP that the language toggle is client-side state (URL does not change,
-e.g. no `/en` route) and persists across navigation — tests must not assert on URL for this.
+The product **like** button (`🤍`) is safe: it writes only `localStorage`
+(`product-likes-v2`, `product-liked-v2`) over a hardcoded baseline, with no network call at all.
+Tests may click it, but must never assert a specific count.
 
 ---
 
-## 5. `contact.feature` → `contact.steps.ts` → `pages/ContactPage.ts` (new)
+## 1. What the suite covers today, and still correctly
 
-Not covered at all today. This is the site's lead-capture page.
+All of the following were re-verified against the live DOM on 2026-12-22 and still match:
 
-| #   | Scenario                                                            | Checks                                                                                                                                                                        | Why it matters                                                                      | Priority                 |
-| --- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------ |
-| 18  | Contact page shows the contact form fields                          | Name, Email, Phone, Message inputs and "POŠALJI PORUKU" button are visible                                                                                                    | If any field silently disappears, visitors can't reach the business at all          | **critical** `@critical` |
-| 19  | ~~Submitting the contact form sends the expected request (mocked)~~ | **Dropped by owner decision (2026-09-25): no scenario clicks the send button, even mocked.** `EMAILJS_URL_PATTERN` is still aborted globally in `fixtures.ts` as a safety net | -                                                                                   | -                        |
-| 20  | Contact info links are correct                                      | `tel:+381655107517`, `mailto:nemanja.kopanlija@gmail.com`, Instagram and Facebook links have the right `href`                                                                 | These are direct sales channels; a wrong phone/email link loses a customer silently | **critical** `@critical` |
+| Feature file             | Still valid                                                                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `contact.feature`        | Headings, all four form fields + labels + send button, phone/email/Instagram/Facebook hrefs, `info@eye4artstudio.com`, reviews link       |
+| `footer.feature`         | Contact hrefs, WhatsApp floater, the three footer headings, all five quick links, the three static texts                                  |
+| `navigation.feature`     | All five menu items, RS/EN switch (`RS - Srpski` / `EN - English` accessible names), English headings                                     |
+| `about.feature`          | `DIZAJNIRANO DA TRAJE...` H1 and the three value headings                                                                                 |
+| `blog.feature`           | Index lists posts, first post opens, `Nazad na blog`                                                                                      |
+| `home.feature`           | Title, `Svi proizvodi`, `Pogledaj sve modele`, reviews rating 5.0 + quote/author                                                          |
+| `seo.feature`            | Title, canonical, one meta description, og:title, og:description on all nine listed pages                                                 |
+| `http-responses.feature` | robots.txt, sitemap.xml, every sitemap URL returns 200 with its own canonical                                                             |
+| `category.feature`       | Category headings, product grid, order-button enabled/disabled, stock status, category tabs, quiz entry point, materials/dimensions/price |
 
----
-
-## 6. `about.feature` → `about.steps.ts` → `pages/AboutPage.ts` (new)
-
-Not covered at all today. Brand/marketing page, low direct sales impact.
-
-| #   | Scenario                                                                            | Checks                                                    | Why it matters                                                                                           | Priority |
-| --- | ----------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------- |
-| 21  | About page shows the main heading and the 3 "ONO ZA ŠTA SE ZALAŽEMO" value headings | "AUTENTIČNOST", "DUGOVEČNOST", "PO MERI" headings visible | Confirms the page renders its core content; exact paragraph copy is excluded per the marketing-copy rule | normal   |
-
-(The draggable "Workshop Panorama" pan strip is a drag interaction with no assertable
-end-state found during exploration — excluded from the plan rather than tested weakly.)
-
----
-
-## 7. `blog.feature` → `blog.steps.ts` → `pages/BlogPage.ts` (new)
-
-Not covered at all today. SEO/content page, no ordering involved.
-
-| #   | Scenario                                                | Checks                                                                                          | Why it matters                                                        | Priority |
-| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------- |
-| 22  | Blog index lists posts                                  | At least one article card with a heading and a "Čitaj više" link is visible                     | Confirms the content list renders (14 posts found during exploration) | normal   |
-| 23  | Opening a post from "Čitaj više" shows the full article | Post page shows an `h1` matching the card's heading, and a "Nazad na blog" link back to `/blog` | Broken article links would make the blog (and its SEO value) useless  | normal   |
+Locator design still holds up: `findProductByModel`'s anchored regex
+`` `${model}(\s+[-–—]|$)` `` already protects the new collisions it would otherwise hit —
+"Industrial Deck" vs "Industrial Deck XL", "Vertical Vibe" vs "Vertical Vibe Glass",
+"VISOKI STALCI ZA ZVUČNIKE" vs "...V2". `ALLOWED_STOCK_STATUS` still matches: the uppercase
+on screen is CSS `text-transform`, the DOM text is still `✓ Na stanju — spremno za isporuku` and
+`Izrada 5-7 radnih dana`.
 
 ---
 
-## 8. `footer.feature` → `footer.steps.ts` → `pages/FooterPage.ts` (new)
+## 2. Outdated — fix these first, they describe a site that no longer exists
 
-The footer (quick links, product links, contact block, WhatsApp floating button) is identical
-on every page — tested once via the home page rather than repeated per page.
+### 2.1 Product lists are stale (the biggest gap)
 
-| #   | Scenario                                            | Checks                                                                                                                                                                                                                          | Why it matters                                                                                                  | Priority                 |
-| --- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 24  | Footer contact links are correct                    | Phone (`tel:`), email (`mailto:`), Instagram, Facebook hrefs in the footer                                                                                                                                                      | Same customer-reachability risk as #20, duplicated site-wide — a footer regression breaks it everywhere at once | **critical** `@critical` |
-| 25  | Footer product links go to the right category pages | 5 links under "Proizvodi" match the 5 category routes — this checks `href` correctness only, **not** that the link text matches the destination page's heading (see Finding #5, which is a content mismatch, not a broken link) | Another funnel entry point into sales pages, present on literally every page of the site                        | high                     |
-| 26  | Floating WhatsApp button has the correct link       | `href` starts with `https://wa.me/381655107517`                                                                                                                                                                                 | Direct-to-sale channel that's always on screen; broken link loses a warm lead instantly                         | **critical** `@critical` |
+| Category            | Products on the site | Products in `category.feature` | Missing                                                                                                                                                                                                                             |
+| ------------------- | -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `turntable-shelves` | **9**                | 7                              | **Industrial Deck XL** (310€), **Long Play** (470€)                                                                                                                                                                                 |
+| `record-storage`    | **4**                | 1 (Flip Box only)              | **Record Bar** (340€), **Record Box** (160€), **Record Stand** (195€)                                                                                                                                                               |
+| `audio-equipment`   | **13**               | 8                              | VISOKI METALNI STALAK ZA ZVUČNIKE SA PODESIVIM STOPICAMA, NIZAK METALNI STALAK ZA ZVUČNIKE SA NAGIBOM I ŠILJCIMA, STALAK SA DEBELOM HRASTOVOM PLOČOM, NIZAK STALAK ZA PODNE ZVUČNIKE PUNJEN KVARCNIM PESKOM, STALAK ZA KEF ZVUČNIKE |
 
-Note: this batch does **not** include a scenario asserting the footer logo's accessible name — see
-Finding #2. If a future scenario needs to select the footer logo link by role/name, it must use
-`"EYEART STUDIO"` (the actual, currently-broken accessible name), and that scenario should be
-tagged `@fixme` pointing at Finding #2 rather than silently asserting the broken value as correct.
+None of the eight already-tested audio-equipment names have been renamed or removed — this is
+purely missing rows, not broken ones. Ten new products are shipping with no order-button
+coverage at all.
 
----
+Also: **Groove Cube is now 230€, not 250€.** No test asserts price values, so nothing fails, but
+the old plan's notes were stale.
 
-## 9. `seo.feature` → `seo.steps.ts` → `pages/SeoPage.ts` (new)
+### 2.2 `record-storage` is a second-class citizen in the suite
 
-Not covered at all today. Checked via `curl` (raw prerendered HTML, no JS) and confirmed the same
-result persists after full hydration in a real browser. `SeoPage.goto()` takes a path directly
-(same pattern as `CategoryPage.goto(productCategory)`), since this feature spans routes rather
-than belonging to one page. Examples cover one instance of every route template found on the
-site: `/`, `/about`, `/products`, each of the 5 category pages, `/blog`, one blog post, `/contact`
-— not all 14 blog posts individually, since the concern is the templating mechanism, not each post.
+The category exists on the site, is in the main navigation, the products index, the home grid, the
+footer and the category tabs — but in the suite it appears only as one Examples row for Flip Box
+and as a tab-navigation target. Missing everywhere else:
 
-| #   | Scenario                                                     | Checks                                                                                  | Why it matters                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Priority |
-| --- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| 27  | "`<page>`" has a title                                       | `<title>` is non-empty and contains "Eye4Art Studio"                                    | Missing/empty titles are a basic SEO and browser-tab regression                                                                                                                                                                                                                                                                                                                                                                                                      | high     |
-| 28  | "`<page>`" has one canonical link pointing to the www domain | Exactly one `link[rel="canonical"]`, `href` starts with `https://www.eye4artstudio.com` | Duplicate or missing canonicals split search ranking across URL variants (e.g. non-www vs www)                                                                                                                                                                                                                                                                                                                                                                       | high     |
-| 29  | "`<page>`" has one meta description                          | Exactly one `meta[name="description"]`                                                  | **Finding #7**: confirmed today every page ships 2 conflicting description tags (a generic sitewide default plus a page-specific one), which likely means Google indexes the same generic description for every page. This scenario is written to the correct expectation and will be implemented already tagged `@fixme` on every row, pointing at Finding #7 — it is not a new discovery made during implementation, it's already known from this exploration pass | high     |
+- `category.feature`: no row in "category shows products", no row in "every product shows an allowed stock status", no materials/dimensions/price rows
+- `products.feature`: not in either Scenario Outline (site shows 3 categories, tests check 2)
+- `home.feature`: not in the products-grid outline (site shows 3, tests check 2)
+- `footer.feature`: not in the footer category-link outline (footer has 3, tests check 2)
+- `pages/constants/links.ts`: **no `RECORD_STORAGE` constant** — the feature file hardcodes the slug
 
----
+### 2.3 Section 10 of the old plan (the quiz) describes a quiz that no longer exists
 
-## 10. `quiz.feature` → `quiz.steps.ts` → `pages/QuizPage.ts` (new)
+The old plan documents a **six**-question quiz and 729 answer combinations. The live quiz has
+**three** questions and is adaptive — it can finish after two. Fully re-mapped below in §4.3.
 
-**Dropped by owner decision 2026-10-04.** The quiz is not a core sales path and
-the full coverage was expensive to maintain and kept breaking as the quiz logic
-changed. Only the entry point stays, in `category.feature`: the quiz button is
-offered on turntable-shelves and nowhere else. The description below is kept for
-reference only and describes an older version of the quiz.
+### 2.4 `FINDINGS.md` needs updating — two items are fixed
 
-Re-explored from scratch with Playwright MCP on **2026-09-28**, after the owner rebuilt the quiz.
-The old 5-question version (with a budget question and an "over budget" note) is gone. Everything
-below was read off the live page — no question, answer or model name is invented.
+Re-checked in English mode (`localStorage["eye4art-lang"] = "en"`):
 
-### How the new quiz behaves
+- Finding #7, contact page: the phone label now reads **"PHONE"** — **fixed**
+- Finding #7, home page: the reviews link now reads **"All reviews on Google"** — **fixed**
+- Finding #7, blog: still shows `Čitaj više`, `min čitanja` and Serbian Cyrillic dates in English
+  mode — **still open**, and plausibly intentional (the posts themselves are Serbian-only)
+- Finding #5, footer labels: the new `record-storage` footer label "Police i stalci za ploče" **does**
+  match its page heading. The other three mismatches are unchanged and stay by owner decision
 
-The quiz is reached from the `🎯 Nisam siguran koji model — uradi quiz →` button, which exists
-**only** on `/products/turntable-shelves` (checked on all 5 category pages). It opens a modal
-overlay that carries no `data-testid` and no `dialog` role, so its parts are located by role +
-accessible name and by text.
+### 2.5 The hidden categories are hidden, not gone — a decision is needed
 
-Six questions, all about the buyer rather than the product, each with exactly three answers:
+`retro-lamps` and `side-tables` were commented out of every feature file in #32. But on the live
+site both are **fully alive**:
 
-| #   | Question                         | Answers                                                                                                          |
-| --- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 1   | Šta sve imaš?                    | Samo gramofon i ploče / Gramofon + receiver/pojačalo / Kompletan Hi-Fi sistem                                    |
-| 2   | Gde ti sad stoji gramofon?       | Na komodi ili polici koju već imam / Sve stoji jedno na drugom / Još ga nemam, tek kupujem                       |
-| 3   | Koliko ploča imaš?               | Do pedesetak / Stane u jednu gajbu, oko sto / Ne stižem da ih sredim                                             |
-| 4   | Koliko mesta imaš, odoka?        | Uska rupa između nameštaja / Normalan zid, ima prostora / Šta god stane, nije problem                            |
-| 5   | Kako držiš ploče?                | Vadim ih stalno, hoću da su pri ruci / Retko ih diram, više stoje / Ima dece ili mačaka pa volim da su sklonjene |
-| 6   | Koliko ti je bitno kako izgleda? | Hoću da se primeti, da bude komad / Neka se uklopi, ja biram dezen / Svejedno, bitno je da radi posao            |
+- Both return `200` with their own correct canonical, and both are **still in `sitemap.xml`**
+- `/products/retro-lamps` → "Retro lampe i lusteri", **5 products**, all with working `PORUČI` buttons
+- `/products/side-tables` → "Pomoćni stočići", **4 products** — and it has **gained a new one,
+  `FLOATING BOX`**, since the tests were disabled
 
-Navigation: the counter reads `Pitanje N od 6`; question 1 has **no** `← Nazad` button, questions
-2–6 do, and it steps back one question at a time. `Zatvori` closes the modal and resets it —
-reopening starts at question 1. There is **no** budget question and **no** over-budget note
-anywhere (the `detail.quiz.budget` string still ships in the JS bundle but never renders).
+So "hidden" means removed from the navigation (home grid, products index, footer, category tabs),
+not unpublished. They are still indexable, still linkable, still orderable — and still being
+updated.
 
-The result screen shows `Naš predlog za tebe`, the model name, its price, a rationale paragraph,
-and four buttons: `Pogledaj model →` (closes the modal and scrolls the model's card into view),
-`PORUČI odmah` (opens a "Kako želite da naručite?" dialog with WhatsApp / phone / email links that
-carry the model name), `Ponovi quiz` (back to question 1) and `Zatvori`.
-
-### The recommendation rules, mapped exhaustively
-
-All **729** answer combinations (3⁶) were walked on the live page. Six of the seven models on the
-page are reachable; the discontinued, out-of-stock **"The Master Stack" is never recommended**.
-
-- Question 2 = "Na komodi ili polici koju već imam" and question 1 ≠ "Kompletan Hi-Fi sistem"
-  → always **Turntable Stand**.
-- Question 5 = "Ima dece ili mačaka..." → **Vertical Vibe Glass** (the model with glass doors).
-- Question 6 = "Hoću da se primeti..." → **Groove Cube**; question 1 = "Kompletan Hi-Fi sistem"
-  brings in **Industrial Deck**; the remaining paths land on **Vertical Vibe**.
-- **Width gate:** **Spin & Store** is reached **only** when question 4 = "Šta god stane, nije
-  problem" — in all 729 combinations, never for "Uska rupa između nameštaja" or "Normalan zid,
-  ima prostora".
-
-Widths as listed on the cards themselves: Spin & Store **90 cm**, Industrial Deck 56, Groove Cube
-56, Vertical Vibe 52, Vertical Vibe Glass 52, Turntable Stand "po zahtevu". Spin & Store is
-therefore the only model that can be too wide for the space a buyer picked, which is exactly what
-the width scenarios below pin down.
-
-### Scenarios
-
-| #   | Scenario                                                                | Checks                                                                                                                                   | Why it matters                                                                                                                      | Priority                 |
-| --- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 30  | The quiz asks its six questions with their answers                      | Walks all 6 questions, asserting `Pitanje N od 6`, the question text and its three answer buttons                                        | Pins the whole questionnaire, so dropping or renaming a question or an answer fails loudly. Also proves there is no budget question | high                     |
-| 31  | The first question offers no way back                                   | No `← Nazad` button on question 1                                                                                                        | A back button on the first step would have nowhere to go                                                                            | normal                   |
-| 32  | The back button returns to the previous question                        | Answer 2 questions, go back, land on question 2                                                                                          | Buyers correct themselves; a broken back button means restarting the funnel                                                         | high                     |
-| 33  | Closing the quiz and opening it again starts from the first question    | `Zatvori` hides the modal; reopening shows question 1 and no back button                                                                 | A modal that reopens mid-questionnaire strands the buyer                                                                            | high                     |
-| 34  | "Ponovi quiz" starts the quiz over                                      | From the result screen, back to question 1                                                                                               | Same funnel-integrity concern, from the result screen                                                                               | normal                   |
-| 35  | The quiz recommends `<recommendedModel>`                                | 6 verified answer paths, one per reachable model, each asserting the model name and that a price is shown                                | The recommendation **is** the conversion moment; a wrong or missing match wastes the lead                                           | **critical** `@critical` |
-| 36  | `<space>` with `<collection>` is never sent to the 90 cm "Spin & Store" | 6 paths across both narrow space answers — every one of them a path that **does** end on Spin & Store once the space answer is opened up | **Hard width rule.** Recommending a 90 cm shelf for "a narrow gap between furniture" produces a return, not a sale                  | **critical** `@critical` |
-| 37  | "Šta god stane, nije problem" does reach the 90 cm "Spin & Store"       | The same 3 paths as #36 with the space answer opened up, asserting Spin & Store **is** recommended                                       | Keeps #36 honest — it must not pass just because Spin & Store is never recommended at all                                           | **critical** `@critical` |
-| 38  | The recommended `<recommendedModel>` can be ordered from the page       | `Pogledaj model →` closes the modal, the model's card is in the viewport and its `PORUČI` button is enabled                              | A recommendation pointing at a card that can't be ordered is a dead end at the moment of purchase                                   | **critical** `@critical` |
-| 39  | "PORUČI odmah" offers the real order channels                           | The order dialog shows the recommended model and WhatsApp / `tel:` / `mailto:` links carrying that model name                            | This is the only checkout the site has; a wrong number, address or model name loses the order                                       | **critical** `@critical` |
-| 40  | The recommendation carries no over-budget note                          | No `prelazi budžet` text on the result screen                                                                                            | Regression guard: the budget question was removed, so its leftover note must never come back                                        | normal                   |
-
-Deliberately not tested: the rationale paragraph under each recommendation (marketing copy, per
-CLAUDE.md), the exact price value (changes over time), and the scroll animation itself — #38
-asserts the card ends up in the viewport with a web-first `toBeInViewport`, not that it animated.
-
-Not covered in this batch: the quiz is **fully** translated into English (verified with MCP — all
-6 questions, all answers and the result screen, so this is not a repeat of finding #7). English
-coverage needs the language switch, which belongs to `MainMenu` / `navigation.feature`, so it
-stays out of `quiz.feature` to keep one page object per feature. Worth a follow-up batch.
+**Decided 2026-12-22: no product tests for either category.** Hiding them was deliberate and they
+are not coming back, so the commented-out rows stay commented out. This section is kept as a
+record of what "hidden" means on this site, not as an open question.
 
 ---
 
-## Summary
+## 3. Missing — critical. Ordering and contact.
 
-- **critical**: 13 scenarios (all `@critical`) — order buttons and prices across all 5 categories,
-  category-card navigation from both `/products` and the homepage, the entire contact page, and
-  the global footer/WhatsApp contact channels.
-- **high**: 10 scenarios — stock status, breadcrumb, quiz modal, homepage secondary CTA, language
-  toggle (EN), footer product links, and the 3 new SEO scenarios.
-- **normal**: 6 scenarios — spec text existence, reviews section, language toggle (RS restore),
-  about page, blog index/detail.
+### 3.1 The order modal is the site's only checkout, and no test ever opens it
 
-Section 10 (`quiz.feature`, added 2026-09-28 after the quiz was rebuilt) adds 11 more scenarios on
-top of that: 5 `@critical` (#35–39, the recommendation itself, the width rule and the order path),
-3 high (#30, #32, #33) and 3 normal (#31, #34, #40). The two old quiz scenarios in
-`category.feature` were replaced by the entry-point check in row 7, so the quiz has exactly one
-home.
+Clicking `PORUČI` on any card opens a modal headed **"Kako želiš da naručiš?"** showing the
+product name and three channels:
 
-New page objects needed: `ContactPage.ts`, `AboutPage.ts`, `BlogPage.ts`, `FooterPage.ts`, `SeoPage.ts`,
-`QuizPage.ts`.
-Existing page objects to extend: `CategoryPage.ts`, `ProductsPage.ts`, `HomePage.ts`, `MainMenu.ts`.
-`pages/constants/generic.ts` gets a new `EMAILJS_URL_PATTERN` (`/api\.emailjs\.com/`), blocked
-globally in `fixtures/fixtures.ts` next to `ANALYTICS_URL_PATTERN`, and a `WHATSAPP_URL` used by
-the quiz's order options.
+| Channel         | Element  | Target                                                               |
+| --------------- | -------- | -------------------------------------------------------------------- |
+| WhatsApp poruka | `<a>`    | `https://wa.me/381655107517?text=Zdravo!%20Zanima%20me%20<PRODUCT>.` |
+| Pozovi nas      | `<a>`    | `tel:+381655107517`                                                  |
+| Pošalji email   | `button` | opens an in-modal form (EmailJS — globally blocked)                  |
 
-## Findings from this pass (see `FINDINGS.md` for full detail)
+Every existing test stops at `toBeEnabled()` on the `PORUČI` button. Nothing checks that clicking
+it actually opens the modal, that the modal names the right product, or that the WhatsApp link
+carries the right product name. A wrong phone number, a broken link or a modal that names the
+wrong model loses the order at the exact moment of purchase.
 
-7 confirmed content/behavior mismatches, found by comparing what pages say against what they
-actually show — not something to silently "fix" by changing test expectations:
+The modal carries **no `role="dialog"`, no `aria-modal` and no `data-testid`** — scope it by its
+`Kako želiš da naručiš?` heading. (Contrast with the 3D dialog in §4.1, which does it properly.)
 
-1. Turntable-shelves intro text says "5 models, 85€–250€" but there are 7 models, one at 280€.
-2. Footer logo's accessible name drops the "4" (`aria-hidden` only on the footer's span) —
-   affects any future scenario selecting it by role/name (see note under footer.feature above).
-3. "The Master Stack" is described as a new model while it's discontinued/out of stock.
-4. Its "OUT OF STOCK" badge is in English on an otherwise all-Serbian page.
-5. Footer category link labels don't match 4 of 5 destination pages' own headings (routing itself
-   is still correct — see note under footer.feature above).
-6. **retro-lamps, side-tables and nightstands show no price at all** on any product card — the
-   most business-significant finding, now covered by scenario #10 above (`@fixme` on those 3
-   categories once implemented).
-7. Every page ships two conflicting `<meta name="description">` tags — now covered by seo.feature
-   scenario #29 (`@fixme` on every row once implemented).
+| #   | Scenario                                                   | Checks                                                                                        | Priority                 |
+| --- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------ |
+| 1   | `PORUČI` on `<model>` opens the order modal for that model | Modal heading is shown and the modal names `<model>`                                          | **critical** `@critical` |
+| 2   | The order modal offers all three channels for `<model>`    | WhatsApp href carries `<model>`, phone href is `tel:+381655107517`, the email button is shown | **critical** `@critical` |
+| 3   | The order modal closes                                     | `Zatvori` hides it; the card's `PORUČI` is still enabled afterwards                           | high                     |
+| 4   | The disabled "The Master Stack" opens no order modal       | Clicking the disabled button leaves the modal absent                                          | high                     |
 
-Findings #1, #3 and #4 are not turned into scenarios: they're marketing-copy/content-specific
-wording, which CLAUDE.md says not to lock in with exact-text assertions. They stay documented in
-`FINDINGS.md` only.
+Covering one model per category (3 rows) is enough for #1/#2 — the modal is one shared component.
 
-Waiting for approval before implementing any of this. Once approved, planned order (one
-feature/batch at a time, per CLAUDE.md): **category.feature gaps → products.feature → home.feature
-→ contact.feature → footer.feature → navigation.feature (language) → about.feature → blog.feature
-→ seo.feature**, critical items first.
+### 3.2 The order email form — **needs your explicit OK**
+
+"Pošalji email" reveals a second contact form inside the modal: `from_name`, `reply_to`,
+`phone` (optional), and a `message` **prefilled with `Zdravo! Zanima me <PRODUCT>.`**, plus
+`Pošalji upit` / `Nazad`.
+
+It sends through EmailJS, so the global block already makes it safe. But CLAUDE.md says not to
+start the contact-form batch without your explicit OK, and this is a contact form — so it is
+parked here rather than planned in.
+
+| #   | Scenario                                                  | Checks                                                                              | Priority                 |
+| --- | --------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------ |
+| 5   | The order form is prefilled with the product name         | The message field contains `Zanima me <model>`; name/email are required and empty   | **critical** `@critical` |
+| 6   | Submitting the order form sends the product to the studio | With `page.route` on EmailJS, assert the intercepted payload carries `product_name` | **critical** `@critical` |
+| 7   | `Nazad` returns to the three channels without sending     | The channel list is back and no request was made                                    | high                     |
+
+### 3.3 The newsletter modal — approved, mocked only; §0 goes in first
+
+`📩 Prijavi se na newsletter` appears on **every** category page (including the hidden two) and
+opens a one-field email signup posting to `POST /api/subscribe`.
+
+An earlier revision of this plan claimed the `Ne zanima me` button could submit the form. That
+was **wrong and has been withdrawn** — the button sits outside the `<form>` and cannot submit it
+(see §7.4). Scenario #9 below survives only as a cheap regression guard, not as a defect.
+
+| #   | Scenario                                             | Checks                                                                       | Priority |
+| --- | ---------------------------------------------------- | ---------------------------------------------------------------------------- | -------- |
+| 8   | The newsletter modal opens and offers an email field | Modal text, the required email field, `PRIJAVI SE` and `Ne zanima me`        | high     |
+| 9   | Dismissing the newsletter sends nothing              | Fill the email, click `Ne zanima me`, assert **no** `/api/subscribe` request | normal   |
+| 10  | Subscribing posts the email once                     | With a mocked route, assert one POST carrying the typed email                | high     |
+
+If #9 ever fails, that is a real regression and becomes a `FINDINGS.md` entry with an `@fixme`
+scenario — not a changed expectation.
+
+---
+
+## 4. Missing — high. The new features you asked about.
+
+### 4.1 The 3D / AR button ("Vidi u svojoj sobi")
+
+Present on **8 of the 9** turntable-shelves cards — not on the discontinued The Master Stack —
+and on **no other category** (verified: 0 on record-storage, 0 on audio-equipment).
+
+It renders two variants, switched purely by CSS:
+
+| Pointer                            | Element                                                       | Behaviour         |
+| ---------------------------------- | ------------------------------------------------------------- | ----------------- |
+| fine (desktop, `chromium` project) | `<button>` — the `<a>` wrapper is `hidden`                    | Opens a QR dialog |
+| coarse (touch, `mobile-safari`)    | `<a rel="ar" href="/3d/<model>.usdz#allowsContentScaling=0">` | iOS AR Quick Look |
+
+The QR dialog is the one well-built modal on the site: `role="dialog"`, `aria-modal="true"`,
+`aria-label="Vidi policu u svojoj sobi"`, a `Zatvori` button, four numbered steps, and a
+**per-product** QR image `/3d/qr-<model>.png`.
+
+Because the two variants are `pointer`-gated and the suite runs both a desktop and an iPhone 14
+project, these scenarios must not assume one variant. Cleanest split: assert the QR dialog in a
+desktop-only scenario and the `rel="ar"` href in a mobile-only one, rather than branching inside a
+step (CLAUDE.md: no `if` in tests).
+
+All 16 assets were verified live and serve correctly:
+8 × `.usdz` as `model/vnd.usdz+zip` (159–374 KB) and 8 × `qr-*.png` as `image/png`.
+
+| #   | Scenario                                                  | Checks                                                                            | Priority |
+| --- | --------------------------------------------------------- | --------------------------------------------------------------------------------- | -------- |
+| 11  | `<model>` offers the 3D view                              | The button/link is shown on each of the 8 models                                  | high     |
+| 12  | The 3D button opens the QR dialog for `<model>` (desktop) | Dialog by role+name, its four steps, and the QR image src is `/3d/qr-<model>.png` | high     |
+| 13  | The QR dialog closes                                      | `Zatvori` hides it                                                                | normal   |
+| 14  | `<model>` links to its own AR model (touch)               | `a[rel=ar]` href is `/3d/<model>.usdz#allowsContentScaling=0`                     | high     |
+| 15  | The discontinued model offers no 3D view                  | No 3D button/link on The Master Stack                                             | normal   |
+| 16  | Every 3D asset is really served (`@api`)                  | All 8 `.usdz` → 200 `model/vnd.usdz+zip`; all 8 QR PNGs → 200 `image/png`         | high     |
+
+#16 is the highest-value one here: a missing `.usdz` breaks AR silently — the button still looks
+fine and the failure happens on the buyer's phone, where you would never see it.
+
+### 4.2 The `record-storage` category, end to end
+
+Everything in §2.2, plus what is specific to this category: all four products carry a price
+(unlike audio-equipment), all four show dimensions and materials, Flip Box is `✓ Na stanju` while
+the other three are `Izrada 5-7 radnih dana`, and the category offers **no quiz and no 3D**.
+
+| #   | Scenario                                                      | Checks                                                               | Priority                 |
+| --- | ------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------ |
+| 17  | Order button is enabled for `<model>`                         | 4 new rows: Record Bar, Flip Box, Record Box, Record Stand           | **critical** `@critical` |
+| 18  | The category shows its products and heading                   | One row in the existing outline                                      | high                     |
+| 19  | Every product shows an allowed stock status                   | One row in the existing outline                                      | high                     |
+| 20  | Price, dimensions and materials are shown for `<model>`       | All four models carry all three                                      | high                     |
+| 21  | The category is reachable from products index / home / footer | One row each in `products.feature`, `home.feature`, `footer.feature` | **critical** `@critical` |
+
+### 4.3 The quiz, re-mapped
+
+Reached only from `/products/turntable-shelves`. The entry-point check in `category.feature`
+still passes; everything below is new. Walked on the live page — nothing invented.
+
+**Three questions, adaptive.** The counter reads `Pitanje N od 3`, but two answer paths skip
+question 3 and go straight to the result:
+
+| #   | Question                    | Answers                                                                                                                                                   |
+| --- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Šta stavljaš na policu?     | Gramofon i ploče / Gramofon, ploče i pojačalo ili risiver / Gramofon, ploče, pojačalo i risiver (ili više)                                                |
+| 2   | Koliko mesta imaš u širinu? | Već imam komodu, treba mi samo postolje / Do 60 cm / Do 100 cm / Do 120 cm / 170 cm i više                                                                |
+| 3   | Kakav stil ti se sviđa?     | Industrijski, crni metal, da se vidi da je zavareno / Da se primeti, boja i karakter / Toplo drvo, vintage, dezen biram sam / Ploče iza stakla, kao izlog |
+
+Question 1 has no `← Nazad`; questions 2 and 3 do. `Zatvori` closes and resets.
+Result screen: `Naš predlog za tebe`, model, price, a rationale paragraph, then
+`Pogledaj model →` / `PORUČI odmah` / `Ponovi quiz` / `Zatvori`.
+
+All 60 combinations walked. **Eight** models reachable; the discontinued **The Master Stack is
+never recommended** — the old rule still holds and is still worth pinning.
+
+The two short-circuit paths (two questions, no style question):
+
+| Q1                                  | Q2              | → Result                    |
+| ----------------------------------- | --------------- | --------------------------- |
+| any                                 | Već imam komodu | **Turntable Stand** 85€     |
+| Gramofon, ploče, pojačalo i risiver | Do 120 cm       | **Industrial Deck XL** 310€ |
+| Gramofon, ploče, pojačalo i risiver | 170 cm i više   | **Long Play** 470€          |
+
+The width rule still holds and is still the commercially important one: **Spin & Store is never
+recommended for "Do 60 cm"** — it appears only from "Do 100 cm" upward. Recommending a 90 cm shelf
+for a narrow gap produces a return, not a sale.
+
+| #   | Scenario                                                     | Checks                                                                          | Priority                 |
+| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------ |
+| 22  | The quiz asks its questions with their answers               | All three questions, their counters and every answer button                     | high                     |
+| 23  | The quiz recommends `<recommendedModel>`                     | One verified path per reachable model, asserting the model name and a price     | **critical** `@critical` |
+| 24  | A narrow space is never sent to the 90 cm Spin & Store       | Every "Do 60 cm" path, asserting the result is not Spin & Store                 | **critical** `@critical` |
+| 25  | A wide space does reach Spin & Store                         | Keeps #24 honest                                                                | **critical** `@critical` |
+| 26  | The quiz never recommends the discontinued model             | No path yields The Master Stack                                                 | high                     |
+| 27  | `<shortPath>` finishes after two questions                   | The three short-circuit paths land on the result with no style question         | high                     |
+| 28  | `PORUČI odmah` offers the real order channels                | The order modal names the recommended model and carries it in the WhatsApp link | **critical** `@critical` |
+| 29  | `Pogledaj model →` lands on an orderable card                | The modal closes, the card is in the viewport, its `PORUČI` is enabled          | **critical** `@critical` |
+| 30  | Back, close-and-reopen, and `Ponovi quiz` all reset properly | Funnel integrity                                                                | normal                   |
+
+Not tested, per CLAUDE.md: the rationale paragraph (marketing copy), exact prices, the scroll
+animation (#29 uses `toBeInViewport`, not an animation assertion).
+
+### 4.4 Deep links and the home page teaser
+
+Every product card now carries a stable id (`s2`–`s11`), and the share button builds
+`https://www.eye4artstudio.com/products/<category>#<id>`. The home page hero teaser links to
+`/products/turntable-shelves#s<N>` — but **which product it features rotates between loads**
+(seen as both `#s4` Industrial Deck and `#s6` Vertical Vibe Glass). Assert the shape of the link
+and that it lands on a product card, never a specific model.
+
+| #   | Scenario                                                  | Checks                                           | Priority |
+| --- | --------------------------------------------------------- | ------------------------------------------------ | -------- |
+| 31  | A product deep link opens its card                        | `#s2` → the Spin & Store card is in the viewport | high     |
+| 32  | The home teaser links into the turntable-shelves category | Href matches `/products/turntable-shelves#s\d+`  | normal   |
+
+### 4.5 Category tabs: the active tab
+
+The current category renders as `<span aria-current="page">`, not a link — so a visitor cannot
+click the tab they are already on. Worth one cheap scenario; it also guards the tab list itself.
+
+| #   | Scenario                                             | Checks                                                                    | Priority |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------------------- | -------- |
+| 33  | The current category tab is marked and is not a link | `aria-current="page"` on the current name; the tabs link to the other two | normal   |
+
+---
+
+## 5. Missing — normal
+
+| #   | Scenario                                             | Where                | Checks                                                                                                                | Priority |
+| --- | ---------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- | -------- |
+| 34  | Share offers a copy-link option for `<model>`        | category             | `↗ Preporuči prijatelju` opens the share dialog with the card's own deep link                                         | normal   |
+| 35  | Every card shows a like control                      | category             | The control renders on every card. **Never assert a count** (localStorage-backed)                                     | normal   |
+| 36  | The section dots jump to their sections              | home                 | 7 dots (`hero`, `police`, `proizvodi`, `onama`, `proces`, `recenzije`, `footer`)                                      | normal   |
+| 37  | The footer links to the Google preferred-source page | footer               | Href + the image alt that gives it its accessible name                                                                | normal   |
+| 38  | The new UI is translated                             | navigation (English) | `ORDER`, `See it in your room`, `take the quiz`, `✓ In stock — ready to ship`, and the nav label `Product categories` | normal   |
+
+On #38: the new features **are** fully translated, including the quiz and the 3D button — this is
+not a repeat of finding #7. Note that `CategoryPage` locates the tab nav by the Serbian
+`Kategorije proizvoda`, which becomes `Product categories` in English; an English category
+scenario needs that parameterised.
+
+Deliberately **not** planned: the rotating review carousel on the category pages (CLAUDE.md —
+check content exists, not that it changes); blog post ordering (the index is not strictly
+reverse-chronological after the first few posts, which looks like deliberate curation rather than
+a bug — flagged as a question, not a scenario).
+
+---
+
+## 6. Summary
+
+| Bucket                 | Count | What                                                                                                  |
+| ---------------------- | ----- | ----------------------------------------------------------------------------------------------------- |
+| Outdated, must fix     | 5     | Stale product lists (10 products), record-storage gaps, the quiz section, FINDINGS, hidden categories |
+| Missing — **critical** | 10    | Order modal (#1, #2), order form (#5, #6), record-storage (#17, #21), quiz (#23, #24, #25, #28, #29)  |
+| Missing — high         | 15    | 3D/AR, record-storage coverage, quiz structure, deep links                                            |
+| Missing — normal       | 12    | Share, likes, section dots, preferred-source badge, English of the new UI                             |
+
+New page objects: `OrderModal.ts` (shared by category and quiz — decided, see §7.3),
+`QuizPage.ts`, `NewsletterModal.ts`, `ArViewer.ts`.
+
+Constants to add: `RECORD_STORAGE` in `links.ts`; `SUBSCRIBE_URL_PATTERN` in `generic.ts` (blocked
+globally, §0).
+
+## 7. Decisions taken (owner, 2026-12-22)
+
+1. **retro-lamps and side-tables: no product tests.** They are hidden on purpose and are not
+   coming back. The commented-out rows stay commented out. They keep only the coverage they get
+   for free from `http-responses.feature` (every sitemap URL returns 200 with its own canonical).
+2. **Forms: approved, mocked only.** Both the order email form and the newsletter may be tested,
+   but **no real request may ever leave**. The global `/api/subscribe` block goes into the fixture
+   **first** and must be proven to work before a single newsletter scenario is written.
+3. **Shared components get their own page object.** `OrderModal.ts` is shared by
+   `category.feature` and `quiz.feature`; locators are not duplicated. `CLAUDE.md` updated to
+   allow this.
+4. **The newsletter "Ne zanima me" finding was wrong and has been removed.** Verified against the
+   live DOM: the button is outside the `<form>` (`button.form === null`,
+   `closest('form') === false`, and the form holds exactly one button), matching
+   `src/pages/CategoryDetail.tsx` in the site repo, where it sits after `</form>`. The original
+   reasoning mistook `button.type === "submit"` — the default for any `<button>` with no `type`
+   attribute, in a form or not — for proof that it submits the form.
+
+## 8. Batch order, as agreed
+
+1. **`category.feature` — the order modal** (#1–#4) plus the order email form (#5–#7, EmailJS
+   mocked). ← **this batch**
+2. **`category.feature` — the 10 missing products** (§2.1) and the rest of record-storage
+   (#17–#21).
+3. Quiz (#22–#30).
+4. 3D/AR plus the `@api` asset check (#11–#16).
+5. Deep links, tabs, share, likes (#31–#35).
+6. Home, footer, English (#36–#38).
+7. Newsletter (#8–#10), after the global block is in and proven.
+
+One area per branch, stopping after each for review.

@@ -23,6 +23,12 @@ features/category.feature -> steps/category.steps.ts -> pages/CategoryPage.ts
 The only shared step is `Given I open the home page`.
 Routes go in `pages/constants/links.ts`, other shared values in `pages/constants/generic.ts`.
 
+A UI component that several features use gets its own page object instead of being duplicated.
+Name it after the component, not after a page (`pages/OrderModal.ts`). It extends `BasePage` and
+follows every rule below, except that it has no `goto()` — it is opened from the page that hosts
+it. Register it in `fixtures/fixtures.ts` like any other page object, and let the hosting feature's
+steps call it. Never copy a shared component's locators into two page objects.
+
 ## Page objects
 
 - Every page object extends `BasePage`

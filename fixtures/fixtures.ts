@@ -1,10 +1,15 @@
 import { test as base, createBdd } from 'playwright-bdd';
-import { ANALYTICS_URL_PATTERN, EMAILJS_URL_PATTERN } from '../pages/constants/generic';
+import {
+  ANALYTICS_URL_PATTERN,
+  EMAILJS_URL_PATTERN,
+  SUBSCRIBE_URL_PATTERN,
+} from '../pages/constants/generic';
 import { HttpClient } from '../api/HttpClient';
 import { MainMenu } from '../pages/MainMenu';
 import { HomePage } from '../pages/HomePage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { CategoryPage } from '../pages/CategoryPage';
+import { OrderModal } from '../pages/OrderModal';
 import { FooterPage } from '../pages/FooterPage';
 import { AboutPage } from '../pages/AboutPage';
 import { BlogPage } from '../pages/BlogPage';
@@ -16,6 +21,7 @@ type Fixtures = {
   homePage: HomePage;
   productsPage: ProductsPage;
   categoryPage: CategoryPage;
+  orderModal: OrderModal;
   footerPage: FooterPage;
   aboutPage: AboutPage;
   blogPage: BlogPage;
@@ -29,6 +35,8 @@ export const test = base.extend<Fixtures>({
     await page.route(ANALYTICS_URL_PATTERN, (route) => route.abort());
     // No test may ever send a real contact form message
     await page.route(EMAILJS_URL_PATTERN, (route) => route.abort());
+    // No test may ever add a real newsletter subscriber
+    await page.route(SUBSCRIBE_URL_PATTERN, (route) => route.abort());
     await use(page);
   },
   mainMenu: async ({ page }, use) => {
@@ -42,6 +50,9 @@ export const test = base.extend<Fixtures>({
   },
   categoryPage: async ({ page }, use) => {
     await use(new CategoryPage(page));
+  },
+  orderModal: async ({ page }, use) => {
+    await use(new OrderModal(page));
   },
   footerPage: async ({ page }, use) => {
     await use(new FooterPage(page));
