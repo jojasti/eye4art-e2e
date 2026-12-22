@@ -1,6 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { EMAIL_HREF, FACEBOOK_URL, INSTAGRAM_URL, PHONE_HREF } from './constants/generic';
+import {
+  EMAIL_HREF,
+  FACEBOOK_URL,
+  INSTAGRAM_URL,
+  PHONE_HREF,
+  EMAIL_ADDRESS,
+} from './constants/generic';
 import { PRODUCTS } from './constants/links';
 
 export class FooterPage extends BasePage {
@@ -15,7 +21,7 @@ export class FooterPage extends BasePage {
     super(page);
     this.footer = page.locator('footer');
     this.phoneLink = this.footer.getByRole('link', { name: '+381 65 510 7517' });
-    this.emailLink = this.footer.getByRole('link', { name: 'nemanja.kopanlija@gmail.com' });
+    this.emailLink = this.footer.getByRole('link', { name: EMAIL_ADDRESS });
     this.instagramLink = this.footer.getByRole('link', { name: 'Instagram', exact: true });
     this.facebookLink = this.footer.getByRole('link', { name: 'Facebook', exact: true });
     this.whatsappLink = page.getByRole('link', { name: 'Kontaktiraj nas na WhatsApp' });

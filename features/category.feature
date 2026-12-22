@@ -59,10 +59,16 @@ Feature: Category page
       # | retro-lamps       | Retro lampe i lusteri       |
       # | side-tables       | Pomoćni stočići             |
 
-  Scenario: "Nazad na proizvode" returns to the products index
+    Scenario Outline: Category tabs open the "<categoryName>" category
     Given I open the "turntable-shelves" category page
-    When I go back to the products index
-    Then I am back on the products page
+    When I open the "<categoryName>" or "<mobileCategoryName>" category tab
+    Then the "<productCategory>" category tab has opened
+    And I see the category heading "<categoryName>"
+
+    Examples:
+      | productCategory | categoryName             | mobileCategoryName |
+      | record-storage  | Police i stalci za ploče | Police za ploče    |
+      | audio-equipment | Stalci za zvučnike       | Stalci za zvučnike |
 
   # The quiz itself lives in quiz.feature. This page only owns its entry point.
   Scenario: The quiz is offered on the turntable-shelves category page

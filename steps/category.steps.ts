@@ -31,12 +31,15 @@ Then('every product shows an allowed stock status', async ({ categoryPage }) => 
   await categoryPage.verifyEveryProductShowsAllowedStockStatus();
 });
 
-When('I go back to the products index', async ({ categoryPage }) => {
-  await categoryPage.goBackToProducts();
-});
+When(
+  'I open the {string} or {string} category tab',
+  async ({ categoryPage }, categoryName: string, mobileCategoryName: string) => {
+    await categoryPage.openCategoryTab(categoryName, mobileCategoryName);
+  },
+);
 
-Then('I am back on the products page', async ({ categoryPage }) => {
-  await categoryPage.verifyOnProductsPage();
+Then('the {string} category tab has opened', async ({ categoryPage }, productCategory: string) => {
+  await categoryPage.verifyOnCategoryPage(productCategory);
 });
 
 Then('the quiz button is shown', async ({ categoryPage }) => {
