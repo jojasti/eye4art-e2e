@@ -8,6 +8,7 @@ Feature: Category page
     Examples:
       | productCategory   | categoryName                |
       | turntable-shelves | Police i stalci za gramofon |
+      | record-storage    | Police i stalci za ploče    |
       | audio-equipment   | Stalci za zvučnike          |
       # | retro-lamps       | Retro lampe i lusteri       |
       # | side-tables       | Pomoćni stočići             |
@@ -65,6 +66,7 @@ Feature: Category page
     Examples:
       | productCategory   | categoryName                |
       | turntable-shelves | Police i stalci za gramofon |
+      | record-storage    | Police i stalci za ploče    |
       | audio-equipment   | Stalci za zvučnike          |
       # | retro-lamps       | Retro lampe i lusteri       |
       # | side-tables       | Pomoćni stočići             |
@@ -92,6 +94,7 @@ Feature: Category page
     Examples:
       | productCategory |
       | audio-equipment |
+      | record-storage  |
       # | retro-lamps     |
       # | side-tables     |
 

@@ -10,6 +10,7 @@ Feature: SEO metadata
       | /about                                       |
       | /products                                    |
       | /products/turntable-shelves                  |
+      | /products/record-storage                     |
       | /products/audio-equipment                    |
       # | /products/retro-lamps                        |
       # | /products/side-tables                        |
@@ -27,6 +28,7 @@ Feature: SEO metadata
       | /about                                       |
       | /products                                    |
       | /products/turntable-shelves                  |
+      | /products/record-storage                     |
       | /products/audio-equipment                    |
       # | /products/retro-lamps                        |
       # | /products/side-tables                        |
@@ -44,6 +46,7 @@ Feature: SEO metadata
       | /about                                       |
       | /products                                    |
       | /products/turntable-shelves                  |
+      | /products/record-storage                     |
       | /products/audio-equipment                    |
       # | /products/retro-lamps                        |
       # | /products/side-tables                        |
@@ -61,6 +64,7 @@ Feature: SEO metadata
       | /about                                       |
       | /products                                    |
       | /products/turntable-shelves                  |
+      | /products/record-storage                     |
       | /products/audio-equipment                    |
       # | /products/retro-lamps                        |
       # | /products/side-tables                        |
@@ -78,6 +82,7 @@ Feature: SEO metadata
       | /about                                       |
       | /products                                    |
       | /products/turntable-shelves                  |
+      | /products/record-storage                     |
       | /products/audio-equipment                    |
       # | /products/retro-lamps                        |
       # | /products/side-tables                        |
