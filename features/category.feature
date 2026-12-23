@@ -25,7 +25,12 @@ Feature: Category page
       | turntable-shelves | Groove Cube         |
       | turntable-shelves | Vertical Vibe Glass |
       | turntable-shelves | Turntable Stand     |
+      | turntable-shelves | Industrial Deck XL  |
+      | turntable-shelves | Long Play           |
       | record-storage    | Flip Box            |
+      | record-storage    | Record Bar          |
+      | record-storage    | Record Box          |
+      | record-storage    | Record Stand        |
       | audio-equipment   | VISOKI STALCI ZA ZVUČNIKE |
       | audio-equipment   | VISOKI STALCI ZA ZVUČNIKE V2 |
       | audio-equipment   | STONI STALAK ZA ZVUČNIK |
@@ -34,6 +39,11 @@ Feature: Category page
       | audio-equipment   | STALAK ZA ZVUČNIK- CRNI METAL |
       | audio-equipment   | STALAK ZA ZVUČNIK- DRVO/METAL |
       | audio-equipment   | POSTOLJE ZA ZVUČNIK |
+      | audio-equipment   | STALAK SA DEBELOM HRASTOVOM PLOČOM |
+      | audio-equipment   | NIZAK STALAK ZA PODNE ZVUČNIKE PUNJEN KVARCNIM PESKOM |
+      | audio-equipment   | VISOKI METALNI STALAK ZA ZVUČNIKE SA PODESIVIM STOPICAMA |
+      | audio-equipment   | NIZAK METALNI STALAK ZA ZVUČNIKE SA NAGIBOM I ŠILJCIMA |
+      | audio-equipment   | STALAK ZA KEF ZVUČNIKE |
       # | retro-lamps       | Industrijski luster |
       # | retro-lamps       | INDUSTRIJSKA STONA LAMPA |
       # | retro-lamps       | RETRO DRVENA LAMPA |
