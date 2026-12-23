@@ -85,6 +85,27 @@ export class CategoryPage extends BasePage {
     }
   }
 
+  async verifyEveryProductHasLoadedPhoto() {
+    await expect(this.products.first()).toBeVisible();
+    for (const card of await this.products.all()) {
+      // Named images only: the zoom icon on the card is an unnamed svg with the img role.
+      const photo = card.getByRole('img', { name: /\S/ });
+      // Photos are lazy loaded, so the browser only fetches them once they are on screen.
+      await photo.scrollIntoViewIfNeeded();
+      // A broken image stays at natural width 0.
+      await expect(photo).not.toHaveJSProperty('naturalWidth', 0);
+    }
+  }
+
+  async verifyEveryProductHasDescription() {
+    await expect(this.products.first()).toBeVisible();
+    for (const card of await this.products.all()) {
+      // The description is the paragraph right after the model name. At least two words are
+      // required, so a missing translation (shown as its key) fails too.
+      await expect(card.locator('h3 + p')).toHaveText(/\S+\s+\S+/);
+    }
+  }
+
   async openCategoryTab(categoryName: string, mobileCategoryName: string) {
     const tabName = new RegExp(`^(${categoryName}|${mobileCategoryName})$`, 'i');
     await this.categoryTabs.getByRole('link', { name: tabName }).click();
