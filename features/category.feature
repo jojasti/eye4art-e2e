@@ -71,6 +71,26 @@ Feature: Category page
       # | retro-lamps       | Retro lampe i lusteri       |
       # | side-tables       | Pomoćni stočići             |
 
+  Scenario Outline: Every product in "<categoryName>" has a photo that loads
+    Given I open the "<productCategory>" category page
+    Then every product has a loaded photo
+
+    Examples:
+      | productCategory   | categoryName                |
+      | turntable-shelves | Police i stalci za gramofon |
+      | record-storage    | Police i stalci za ploče    |
+      | audio-equipment   | Stalci za zvučnike          |
+
+  Scenario Outline: Every product in "<categoryName>" has a description
+    Given I open the "<productCategory>" category page
+    Then every product has a description
+
+    Examples:
+      | productCategory   | categoryName                |
+      | turntable-shelves | Police i stalci za gramofon |
+      | record-storage    | Police i stalci za ploče    |
+      | audio-equipment   | Stalci za zvučnike          |
+
     Scenario Outline: Category tabs open the "<categoryName>" category
     Given I open the "turntable-shelves" category page
     When I open the "<categoryName>" or "<mobileCategoryName>" category tab

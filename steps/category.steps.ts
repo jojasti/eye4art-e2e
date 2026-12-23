@@ -31,6 +31,14 @@ Then('every product shows an allowed stock status', async ({ categoryPage }) => 
   await categoryPage.verifyEveryProductShowsAllowedStockStatus();
 });
 
+Then('every product has a loaded photo', async ({ categoryPage }) => {
+  await categoryPage.verifyEveryProductHasLoadedPhoto();
+});
+
+Then('every product has a description', async ({ categoryPage }) => {
+  await categoryPage.verifyEveryProductHasDescription();
+});
+
 When(
   'I open the {string} or {string} category tab',
   async ({ categoryPage }, categoryName: string, mobileCategoryName: string) => {
